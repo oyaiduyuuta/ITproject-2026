@@ -3,6 +3,7 @@ import express, { Request, Response } from 'express';
 import path from 'path';
 import todoRouter from './src/apps/todo/todoRouter';
 import aiRouter from './src/apps/ai/aiRouter';
+import { aiV2PageRouter, aiV2ApiRouter } from './src/apps/ai/v2/aiV2Router';
 
 
 const app = express(); // Expressアプリケーションを作成
@@ -19,6 +20,8 @@ app.set('view engine', 'ejs'); // テンプレートエンジンにEJSを設定
 app.set('views', path.join(process.cwd(), 'views')); // EJSファイルを保存するフォルダーを指定
 app.use('/api/v1/todos', todoRouter);
 app.use('/ai', aiRouter);
+app.use('/ai/v2', aiV2PageRouter);
+app.use('/api/ai/v2', aiV2ApiRouter);
 
 
 

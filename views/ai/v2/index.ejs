@@ -1,0 +1,233 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: sans-serif;
+      max-width: 1000px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      line-height: 1.6;
+      color: #222;
+    }
+    .nav-links {
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    .nav-links a {
+      margin-right: 1rem;
+      color: #0066cc;
+      text-decoration: none;
+    }
+    .nav-links a:hover { text-decoration: underline; }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 1rem;
+      background: #fff;
+    }
+    .panel h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.05rem;
+    }
+    .new-conv-form {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .new-conv-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    button {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.9rem;
+      color: #fff;
+      background-color: #0066cc;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background-color: #99bce0;
+      cursor: not-allowed;
+    }
+    .conv-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .conv-item-btn {
+      width: 100%;
+      text-align: left;
+      background: #f6f8fa;
+      color: #222;
+      border: 1px solid #d0d7de;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+    .conv-item-btn:hover { background: #eaeef2; }
+    .conv-item-btn.active {
+      background: #e7f1ff;
+      border-color: #0066cc;
+      color: #084298;
+      font-weight: bold;
+    }
+    .turns-box {
+      min-height: 220px;
+      max-height: 460px;
+      overflow-y: auto;
+      border: 1px solid #e1e4e8;
+      border-radius: 6px;
+      padding: 0.75rem;
+      background: #fafbfc;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .turn-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .msg {
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-user {
+      background: #e7f1ff;
+      border: 1px solid #cfe2ff;
+    }
+    .msg-model {
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+    }
+    .msg-label {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #555;
+      margin-bottom: 0.2rem;
+    }
+    textarea {
+      width: 100%;
+      padding: 0.7rem;
+      font-size: 0.95rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      resize: vertical;
+    }
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+    .char-counter {
+      font-size: 0.85rem;
+      color: #666;
+    }
+    .status-box {
+      margin-bottom: 0.85rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .loading {
+      background-color: #f4f6f8;
+      color: #444;
+    }
+    .error {
+      background-color: #fdecea;
+      border: 1px solid #f5c2c7;
+      color: #842029;
+    }
+    .muted {
+      color: #666;
+      font-size: 0.9rem;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <nav class="nav-links">
+    <a href="/">TOPへ戻る</a>
+    <a href="/todo">TODO一覧へ</a>
+    <a href="/ai/">V1画面へ</a>
+  </nav>
+
+  <h1><%= title %></h1>
+
+  <div id="error-box" class="status-box error" role="alert" hidden></div>
+
+  <div class="layout">
+    <aside class="panel">
+      <h2>会話一覧</h2>
+      <form id="new-conv-form" class="new-conv-form" novalidate>
+        <input
+          type="text"
+          id="conv-title-input"
+          maxlength="50"
+          placeholder="新しい会話名 (1〜50文字)"
+          required
+        />
+        <button type="submit" id="create-conv-btn">作成</button>
+      </form>
+      <p id="conv-empty-msg" class="muted" hidden>会話がまだありません。新しく作成してください。</p>
+      <ul id="conv-list" class="conv-list"></ul>
+    </aside>
+
+    <main class="panel">
+      <h2 id="current-conv-title">会話を選択してください</h2>
+
+      <div id="turns-box" class="turns-box">
+        <p id="turns-empty-msg" class="muted">左の一覧から会話を選ぶか、新しい会話を作成してください。</p>
+      </div>
+
+      <div id="loading-indicator" class="status-box loading" role="status" hidden>
+        回答を生成しています。しばらくお待ちください...
+      </div>
+
+      <form id="turn-form" novalidate>
+        <textarea
+          id="prompt-input"
+          rows="4"
+          maxlength="2000"
+          placeholder="選択中の会話に質問を入力してください (1〜2,000文字)"
+          disabled
+          required
+        ></textarea>
+        <div class="form-footer">
+          <span id="char-count" class="char-counter">0 / 2000</span>
+          <button type="submit" id="send-turn-btn" disabled>送信</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="/ai/v2/ai-v2.js" defer></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 
-const MODEL_NAME = 'gemini-3.8-flash';
-const REQUEST_TIMEOUT_MS = 30_000;
+const MODEL_NAME = 'gemini-3.5-flash-lite';
+const REQUEST_TIMEOUT_MS = 60000;
 
 export class ConfigError extends Error {
   constructor(message = 'GEMINI_API_KEY is not configured.') {
