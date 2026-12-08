@@ -1,20 +1,15 @@
-﻿import { createServer } from 'node:http';
-import { Server } from 'socket.io';
-import app from './app';
+﻿import http from "http";
+import { Server } from "socket.io";
+import app from "./app";
+import { registerChatSocket } from "./apps/chat/sockets/chatSocket";
 
-const httpServer = createServer(app);
+const server = http.createServer(app);
 
-export const io = new Server(httpServer, {
-  path: '/socket.io/',
-  transports: ['websocket'],
+const io = new Server(server, {
+  transports: ["websocket"],
 });
 
-io.on('connection', (socket) => {
-  console.log('[chat] connected:', socket.id);
+registerChatSocket(io);
 
-  socket.on('disconnect', (reason) => {
-    console.log('[chat] disconnected:', socket.id, reason);
-  });
-});
-
-export default httpServer;
+export { server, io };
+export default server;
