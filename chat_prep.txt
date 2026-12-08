@@ -1,0 +1,144 @@
+﻿.gitignore
+01_request.md
+db.ts
+index.ts
+JavaScript
+package-lock.json
+package.json
+README.md
+tsconfig.json
+docs\ai\02_requirements.md
+docs\ai\03_design.md
+docs\ai\04_implementation.md
+docs\ai\05_test_spec.md
+docs\ai\v2\01_requirements.md
+docs\ai\v2\design.md
+docs\ai\v2\test_report.md
+docs\todo\01_requirements.md
+docs\todo\02_design.md
+docs\todo\03_implementation_plan.md
+docs\todo\04_test_results.md
+public\ai\ai.js
+public\ai\v2\ai-v2.js
+public\todo\ai_test.html
+public\todo\todo.js
+sql\todo\020_create_todo_tasks.sql
+src\apps\ai\aiController.ts
+src\apps\ai\aiRouter.ts
+src\apps\ai\aiService.ts
+src\apps\ai\v2\aiV2Controller.ts
+src\apps\ai\v2\aiV2Model.ts
+src\apps\ai\v2\aiV2Router.ts
+src\apps\ai\v2\aiV2Service.ts
+src\apps\todo\todoController.ts
+src\apps\todo\todoModel.ts
+src\apps\todo\todoRouter.ts
+views\ai\index.ejs
+views\ai\v2\index.ejs
+views\todo\index.ejs
+
+=== package.json ===
+{
+  "name": "20261006",
+  "version": "1.0.0",
+  "description": "・ｽ・ｽ#\u0000 \u0000I\u0000T\u0000p\u0000r\u0000o\u0000j\u0000e\u0000c\u0000t\u0000-\u00002\u00000\u00002\u00006\u0000\r\u0000 \u0000\r\u0000 \u0000・ｽ0・ｽ0・ｽ0(u \u00002\u00000\u00002\u00006\u0000/\u00001\u00000\u0000/\u00000\u00006\u0000 \u0000\r\u0000 \u0000",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx watch ./index.ts",
+    "build": "tsc",
+    "start": "node ./dist/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oyaiduyuuta/ITproject-2026.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/oyaiduyuuta/ITproject-2026/issues"
+  },
+  "homepage": "https://github.com/oyaiduyuuta/ITproject-2026#readme",
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "dotenv": "^18.0.7",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.5",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
+
+=== vercel.json ===
+
+=== index.ts ===
+import { pool } from './db';
+import express, { Request, Response } from 'express';
+import path from 'path';
+import todoRouter from './src/apps/todo/todoRouter';
+import aiRouter from './src/apps/ai/aiRouter';
+import { aiV2PageRouter, aiV2ApiRouter } from './src/apps/ai/v2/aiV2Router';
+
+
+const app = express(); // Express繧｢繝励Μ繧ｱ繝ｼ繧ｷ繝ｧ繝ｳ繧剃ｽ懈・
+const port: number = 3000; // 繝ｭ繝ｼ繧ｫ繝ｫ縺ｧ菴ｿ逕ｨ縺吶ｋ繝昴・繝育分蜿ｷ
+
+
+// ------------------------------
+// Express縺ｮ蝓ｺ譛ｬ險ｭ螳・
+// ------------------------------
+app.use(express.json()); // 笘・％繧後′縺ｪ縺・→JSON繝ｪ繧ｯ繧ｨ繧ｹ繝医ｒ蜿励￠蜿悶ｌ縺ｾ縺帙ｓ
+app.use(express.urlencoded({ extended: true })); // 繝輔か繝ｼ繝縺九ｉ騾∽ｿ｡縺輔ｌ縺溘ョ繝ｼ繧ｿ繧貞女縺大叙繧後ｋ繧医≧縺ｫ縺吶ｋ
+app.use(express.static(path.join(process.cwd(), 'public'))); // CSS繧・判蜒上↑縺ｩ縺ｮ髱咏噪繝輔ぃ繧､繝ｫ繧貞・髢九☆繧・
+app.set('view engine', 'ejs'); // 繝・Φ繝励Ξ繝ｼ繝医お繝ｳ繧ｸ繝ｳ縺ｫEJS繧定ｨｭ螳・
+app.set('views', path.join(process.cwd(), 'views')); // EJS繝輔ぃ繧､繝ｫ繧剃ｿ晏ｭ倥☆繧九ヵ繧ｩ繝ｫ繝繝ｼ繧呈欠螳・
+app.use('/api/v1/todos', todoRouter);
+app.use('/ai', aiRouter);
+app.use('/ai/v2', aiV2PageRouter);
+app.use('/api/ai/v2', aiV2ApiRouter);
+
+
+
+// ------------------------------
+// 繝ｫ繝ｼ繝・ぅ繝ｳ繧ｰ
+// ------------------------------
+
+// 縲・縲阪↓繧｢繧ｯ繧ｻ繧ｹ縺輔ｌ縺溘→縺阪・蜃ｦ逅・
+app.get('/', (req: Request, res: Response): void => {
+  res.send('Hello World!');
+});
+
+
+// 縲・縲阪↓繧｢繧ｯ繧ｻ繧ｹ縺輔ｌ縺溘→縺阪・蜃ｦ逅・
+app.get('/todo', (req: Request, res: Response): void => {
+  res.render('todo/index');
+});
+
+
+
+// ------------------------------
+// 繧ｵ繝ｼ繝舌・襍ｷ蜍・
+// ------------------------------
+app.get('/api/db-check', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT 1 AS connection_test');
+    res.json({
+      status: 'ok',
+      database: result.rows[0].connection_test === 1 ? 'connected' : 'error',
+    });
+  } catch (error) {
+    console.error('DB謗･邯夂｢ｺ隱阪↓螟ｱ謨励＠縺ｾ縺励◆縲・, error);
+    res.status(503).json({ status: 'error', database: 'unavailable' });
+  }
+});
+
+app.listen(port, (): void => {
+  console.log(`Server started: http://localhost:${port}`);
+});
