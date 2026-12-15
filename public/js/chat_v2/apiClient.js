@@ -5,6 +5,7 @@ export async function fetchActiveRooms() {
     throw new Error(data.message || "一覧の取得に失敗しました。");
   }
   return data.rooms;
+ cache: "no-store"
 }
 
 export async function createRoom(payload) {
