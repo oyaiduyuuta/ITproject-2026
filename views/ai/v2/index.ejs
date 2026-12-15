@@ -3,231 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= title %></title>
+  <title>リアルタイムチャット V2</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: sans-serif;
-      max-width: 1000px;
-      margin: 1.5rem auto;
-      padding: 0 1rem;
-      line-height: 1.6;
-      color: #222;
-    }
-    .nav-links {
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
-    }
-    .nav-links a {
-      margin-right: 1rem;
-      color: #0066cc;
-      text-decoration: none;
-    }
-    .nav-links a:hover { text-decoration: underline; }
-    .layout {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 1.25rem;
-      align-items: start;
-    }
-    @media (max-width: 720px) {
-      .layout { grid-template-columns: 1fr; }
-    }
-    .panel {
-      border: 1px solid #d0d7de;
-      border-radius: 8px;
-      padding: 1rem;
-      background: #fff;
-    }
-    .panel h2 {
-      margin: 0 0 0.75rem;
-      font-size: 1.05rem;
-    }
-    .new-conv-form {
-      display: flex;
-      gap: 0.4rem;
-      margin-bottom: 1rem;
-    }
-    .new-conv-form input {
-      flex: 1;
-      min-width: 0;
-      padding: 0.45rem 0.6rem;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-    button {
-      padding: 0.45rem 0.9rem;
-      font-size: 0.9rem;
-      color: #fff;
-      background-color: #0066cc;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    button:disabled {
-      background-color: #99bce0;
-      cursor: not-allowed;
-    }
-    .conv-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-    .conv-item-btn {
-      width: 100%;
-      text-align: left;
-      background: #f6f8fa;
-      color: #222;
-      border: 1px solid #d0d7de;
-      padding: 0.55rem 0.75rem;
-      border-radius: 6px;
-      word-break: break-word;
-    }
-    .conv-item-btn:hover { background: #eaeef2; }
-    .conv-item-btn.active {
-      background: #e7f1ff;
-      border-color: #0066cc;
-      color: #084298;
-      font-weight: bold;
-    }
-    .turns-box {
-      min-height: 220px;
-      max-height: 460px;
-      overflow-y: auto;
-      border: 1px solid #e1e4e8;
-      border-radius: 6px;
-      padding: 0.75rem;
-      background: #fafbfc;
-      margin-bottom: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-    }
-    .turn-pair {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-    .msg {
-      padding: 0.65rem 0.85rem;
-      border-radius: 6px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .msg-user {
-      background: #e7f1ff;
-      border: 1px solid #cfe2ff;
-    }
-    .msg-model {
-      background: #ffffff;
-      border: 1px solid #d0d7de;
-    }
-    .msg-label {
-      font-size: 0.78rem;
-      font-weight: bold;
-      color: #555;
-      margin-bottom: 0.2rem;
-    }
-    textarea {
-      width: 100%;
-      padding: 0.7rem;
-      font-size: 0.95rem;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      resize: vertical;
-    }
-    .form-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 0.5rem;
-    }
-    .char-counter {
-      font-size: 0.85rem;
-      color: #666;
-    }
-    .status-box {
-      margin-bottom: 0.85rem;
-      padding: 0.7rem 0.9rem;
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-    .loading {
-      background-color: #f4f6f8;
-      color: #444;
-    }
-    .error {
-      background-color: #fdecea;
-      border: 1px solid #f5c2c7;
-      color: #842029;
-    }
-    .muted {
-      color: #666;
-      font-size: 0.9rem;
-    }
-    [hidden] { display: none !important; }
+    body { font-family: sans-serif; max-width: 820px; margin: 24px auto; padding: 0 16px; }
+    .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; display: none; }
+    .alert.error { background: #fee2e2; color: #991b1b; display: block; }
+    .alert.success { background: #dcfce7; color: #166534; display: block; }
+    .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+    .form-row { margin-bottom: 12px; }
+    label { display: block; font-weight: bold; margin-bottom: 4px; }
+    input, textarea { width: 100%; max-width: 480px; padding: 8px; box-sizing: border-box; }
+    button { padding: 8px 16px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+    .hidden { display: none; }
+    .message-box { border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; max-height: 360px; overflow-y: auto; background: #f9fafb; margin-bottom: 12px; }
+    .msg-item { padding: 6px 0; border-bottom: 1px solid #e5e7eb; }
+    .msg-meta { font-size: 0.82rem; color: #4b5563; margin-bottom: 2px; }
+    .msg-body { white-space: pre-wrap; word-break: break-word; }
+    .section-divider { text-align: center; font-size: 0.8rem; color: #6b7280; margin: 10px 0; border-top: 1px dashed #9ca3af; padding-top: 6px; }
   </style>
 </head>
 <body>
-  <nav class="nav-links">
-    <a href="/">TOPへ戻る</a>
-    <a href="/todo">TODO一覧へ</a>
-    <a href="/ai/">V1画面へ</a>
-  </nav>
+  <header>
+    <h1>リアルタイムチャット V2</h1>
+    <p><a href="/chat">全体チャット（V1）へ戻る</a></p>
+  </header>
 
-  <h1><%= title %></h1>
+  <div id="v2-alert" class="alert" role="alert"></div>
 
-  <div id="error-box" class="status-box error" role="alert" hidden></div>
-
-  <div class="layout">
-    <aside class="panel">
-      <h2>会話一覧</h2>
-      <form id="new-conv-form" class="new-conv-form" novalidate>
-        <input
-          type="text"
-          id="conv-title-input"
-          maxlength="50"
-          placeholder="新しい会話名 (1〜50文字)"
-          required
-        />
-        <button type="submit" id="create-conv-btn">作成</button>
-      </form>
-      <p id="conv-empty-msg" class="muted" hidden>会話がまだありません。新しく作成してください。</p>
-      <ul id="conv-list" class="conv-list"></ul>
-    </aside>
-
-    <main class="panel">
-      <h2 id="current-conv-title">会話を選択してください</h2>
-
-      <div id="turns-box" class="turns-box">
-        <p id="turns-empty-msg" class="muted">左の一覧から会話を選ぶか、新しい会話を作成してください。</p>
-      </div>
-
-      <div id="loading-indicator" class="status-box loading" role="status" hidden>
-        回答を生成しています。しばらくお待ちください...
-      </div>
-
-      <form id="turn-form" novalidate>
-        <textarea
-          id="prompt-input"
-          rows="4"
-          maxlength="2000"
-          placeholder="選択中の会話に質問を入力してください (1〜2,000文字)"
-          disabled
-          required
-        ></textarea>
-        <div class="form-footer">
-          <span id="char-count" class="char-counter">0 / 2000</span>
-          <button type="submit" id="send-turn-btn" disabled>送信</button>
+  <!-- ロビー画面（一覧・作成・パスワード入室） -->
+  <section id="v2-lobby-section">
+    <div id="join-room-card" class="card hidden">
+      <h2>ルームへ入室：<span id="join-target-room-name"></span></h2>
+      <form id="join-room-form">
+        <div class="form-row">
+          <label for="join-password">ルームパスワード</label>
+          <input type="password" id="join-password" name="password" required />
         </div>
+        <button type="submit">入室する</button>
+        <button type="button" id="cancel-join-btn">キャンセル</button>
       </form>
-    </main>
-  </div>
+    </div>
 
-  <script src="/ai/v2/ai-v2.js" defer></script>
+    <div class="card">
+      <h2>新規ルーム作成（開催上限：最大5部屋）</h2>
+      <form id="create-room-form">
+        <div class="form-row">
+          <label for="room-name">ルーム名（1〜30文字）</label>
+          <input type="text" id="room-name" name="roomName" maxlength="30" required />
+        </div>
+        <div class="form-row">
+          <label for="room-password">パスワード（4〜32文字）</label>
+          <input type="password" id="room-password" name="password" minlength="4" maxlength="32" required />
+        </div>
+        <div class="form-row">
+          <label for="room-duration">維持時間（1〜60分の整数）</label>
+          <input type="number" id="room-duration" name="durationMinutes" min="1" max="60" step="1" value="30" required />
+        </div>
+        <button type="submit">ルームを作成</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>開催中のルーム一覧（<span id="active-room-count">0</span> / 5 部屋）</h2>
+        <button type="button" id="refresh-rooms-btn">一覧を更新</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ルーム名</th>
+            <th>参加状況</th>
+            <th>終了予定時刻</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="room-list-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ルーム内チャット画面（入室後に表示） -->
+  <section id="v2-room-section" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h2 id="current-room-title" style="margin:0 0 4px 0;"></h2>
+          <p style="margin:0; font-size:0.9rem; color:#374151;">
+            あなたの席：<strong><span id="current-seat-number"></span>番席</strong> ／
+            終了予定：<span id="current-room-expires"></span> ／
+            通信状態：<span id="socket-status-text">接続中...</span>
+          </p>
+        </div>
+        <button type="button" id="leave-room-btn">退出して一覧へ戻る</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="message-scroll-area" class="message-box">
+        <div id="history-messages-list"></div>
+        <div class="section-divider">── ここから入室後の新着メッセージ ──</div>
+        <div id="live-messages-list"></div>
+      </div>
+
+      <form id="send-message-form">
+        <div class="form-row">
+          <label for="sender-name-input">表示名（任意・20文字以内）</label>
+          <input type="text" id="sender-name-input" maxlength="20" placeholder="匿名" />
+        </div>
+        <div class="form-row">
+          <label for="message-content-input">メッセージ（1〜500文字）</label>
+          <textarea id="message-content-input" rows="2" maxlength="500" required></textarea>
+        </div>
+        <button type="submit" id="send-message-btn">送信</button>
+      </form>
+    </div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/chat_v2/main.js"></script>
 </body>
 </html>

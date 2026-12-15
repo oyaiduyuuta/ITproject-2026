@@ -5,6 +5,7 @@ import todoRouter from './apps/todo/todoRouter';
 import aiRouter from './apps/ai/aiRouter';
 import { aiV2PageRouter, aiV2ApiRouter } from './apps/ai/v2/aiV2Router';
 import { chatPageRouter, chatApiRouter } from './apps/chat/chatRouter';
+import chatV2Router from "./apps/chat_v2/routes/chatV2Router";
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use('/ai/v2', aiV2PageRouter);
 app.use('/api/ai/v2', aiV2ApiRouter);
 app.use('/chat', chatPageRouter);
 app.use('/api/chat', chatApiRouter);
+app.use("/chat/v2", chatV2Router);
 
 app.get('/', (_req: Request, res: Response): void => {
   res.send('Hello World!');
